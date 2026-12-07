@@ -3,6 +3,7 @@ package matrix
 import (
 	"fmt"
 	"math/big"
+	"strings"
 )
 
 type Matrix struct {
@@ -19,22 +20,27 @@ func (m Matrix) Cols() int {
 	return m.cols
 }
 
+// String - Implements fmt.Stringer interface (and result interface in ops),
+// convert matrix to string.
+func (m Matrix) String() string {
+	var sb strings.Builder
+
+	for _, row := range m.data {
+		for j, val := range row {
+			if j > 0 {
+				sb.WriteString(" ")
+			}
+			sb.WriteString(val.RatString())
+		}
+		sb.WriteString("\n")
+	}
+
+	return sb.String()
+}
+
 // PrintMatrix - prints the formatted matrix to the console.
 func (m Matrix) PrintMatrix() {
-	var numMatrix = make([][]float64, m.rows)
-
-	// FIXME weird bug here
-	for i, row := range m.data {
-		numMatrix[i] = make([]float64, m.cols)
-		for j, val := range row {
-			v, _ := val.Float64()
-
-			numMatrix[i][j] = v
-		}
-	}
-	for _, row := range numMatrix {
-		fmt.Printf("%e\n", row)
-	}
+	fmt.Print(m.String())
 }
 
 // GetData - return a copy of the data block (equivalent to applying .GetValue()
