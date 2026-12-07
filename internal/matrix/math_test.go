@@ -54,6 +54,51 @@ func TestAdd(t *testing.T) {
 
 }
 
+func TestTrace(t *testing.T) {
+
+	tests := []struct {
+		name    string
+		a       Matrix
+		want    string
+		wantErr error
+	}{
+		{
+			name: "3x3 ints",
+			a:    buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"}, []string{"7", "8", "9"}),
+			want: "15",
+		},
+		{
+			name:    "not square",
+			a:       buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"}),
+			wantErr: ErrNotSquare,
+		},
+		{
+			name: "2x2 frac",
+			a:    buildTestMatrix(t, []string{"1/3", "10/30"}, []string{"4/2", "6/3"}),
+			want: "7/3",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := tc.a.Trace()
+			if tc.wantErr != nil {
+				if !errors.Is(err, tc.wantErr) {
+					t.Fatalf("got error %v, want %v", err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if got.RatString() != tc.want {
+				t.Errorf("got %q, want %q", got.RatString(), tc.want)
+			}
+		})
+	}
+
+}
+
 func buildTestMatrix(t *testing.T, rows ...[]string) Matrix {
 	t.Helper()
 	data := make([][]*big.Rat, len(rows))

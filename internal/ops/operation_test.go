@@ -8,11 +8,12 @@ import (
 	"github.com/jndaf31/term-in-algebra/internal/matrix"
 )
 
-func TestAddRun(t *testing.T) {
+func TestRun(t *testing.T) {
 
 	sq := buildTestMatrix(t, []string{"1", "2"}, []string{"3", "4"})
 
 	tests := []struct {
+		op      Operation
 		name    string
 		mi      []matrix.Matrix
 		si      []*big.Rat
@@ -20,30 +21,48 @@ func TestAddRun(t *testing.T) {
 		wantErr error
 	}{
 		{
-			name:    "1 mi 0 si",
+			op:      Add,
+			name:    "1 mi 0 si add",
 			mi:      []matrix.Matrix{sq},
 			wantErr: ErrBadInputCount,
 		},
 		{
-			name: "2 mi 0 si",
+			op:   Add,
+			name: "2 mi 0 si add",
 			mi:   []matrix.Matrix{sq, sq},
 			want: "2 4\n6 8\n",
 		},
 		{
-			name:    "2 mi 1 si",
+			op:      Add,
+			name:    "2 mi 1 si add",
 			mi:      []matrix.Matrix{sq, sq},
 			si:      []*big.Rat{buildScalar(t, "5")},
 			wantErr: ErrBadInputCount,
 		},
 		{
+			op:      Add,
 			name:    "2 mi 0 si, size mismatch",
 			mi:      []matrix.Matrix{sq, buildTestMatrix(t, []string{"1"}, []string{"2"})},
 			wantErr: matrix.ErrSizeMismatch,
 		},
+		{
+			op:   Trace,
+			name: "1 mi 0 si trace",
+			mi:   []matrix.Matrix{buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"}, []string{"7", "8", "9"})},
+			want: "15",
+		},
+		{
+			op:      Trace,
+			name:    "1 mi 0 si trace nonsquare",
+			mi:      []matrix.Matrix{buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"})},
+			wantErr: matrix.ErrNotSquare,
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := Add.Run(tc.mi, tc.si)
+
+			got, err := tc.op.Run(tc.mi, tc.si)
+
 			if tc.wantErr != nil {
 				if !errors.Is(err, tc.wantErr) {
 					t.Fatalf("got error %v, want %v", err, tc.wantErr)

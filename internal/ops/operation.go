@@ -38,3 +38,17 @@ var Add = Operation{
 		return mi[0].Add(mi[1])
 	},
 }
+
+var Trace = Operation{
+	Name:            "trace",
+	Description:     "Sums the values of the diagonal elements of a square matrix.",
+	NumMatrixInputs: 1,
+	NumScalarInputs: 0,
+	Function: func(mi []matrix.Matrix, si []*big.Rat) (Result, error) {
+		v, err := mi[0].Trace()
+		if err != nil {
+			return nil, err
+		}
+		return scalar{v}, nil
+	},
+}

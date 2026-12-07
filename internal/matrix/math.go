@@ -7,6 +7,7 @@ import (
 )
 
 var ErrSizeMismatch = errors.New("matrix sizes differ")
+var ErrNotSquare = errors.New("matrix is not square")
 
 // Add - Addition op method, returns m+b, error if size mismatch.
 func (m Matrix) Add(b Matrix) (Matrix, error) {
@@ -24,6 +25,20 @@ func (m Matrix) Add(b Matrix) (Matrix, error) {
 		for j := range row {
 			res.data[i][j] = new(big.Rat).Add(m.data[i][j], b.data[i][j])
 		}
+	}
+
+	return res, nil
+}
+
+// Trace - Sum of the diagonal entries, error on non-square matrices.
+func (m Matrix) Trace() (*big.Rat, error) {
+	if m.rows != m.cols {
+		return nil, fmt.Errorf("%w: got %dx%d", ErrNotSquare, m.rows, m.cols)
+	}
+
+	res := new(big.Rat)
+	for i := range m.data {
+		res.Add(res, m.data[i][i])
 	}
 
 	return res, nil
