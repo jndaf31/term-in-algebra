@@ -1,12 +1,16 @@
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"strings"
 
 	"github.com/jndaf31/term-in-algebra/internal/matrix"
 )
+
+var ErrNonNumericInput = errors.New("non numeric input")
+var ErrBlankSlice = errors.New("blank slice")
 
 // BuildMatrix - Appends input slice to current input buffer and returns
 // immediately, until termination symbol is detected. Then, slices the buffer
@@ -63,7 +67,7 @@ func SliceSlicer(inputSlice []string) ([][]string, error) {
 	var stringMatrix [][]string
 	var row []string
 	if len(inputSlice) == 0 {
-		return [][]string{}, fmt.Errorf("invalid input, blank")
+		return [][]string{}, fmt.Errorf("%w", ErrBlankSlice)
 	}
 	for _, val := range inputSlice {
 		if val == "|" || val == "///" {
@@ -99,7 +103,7 @@ func CleanInput(inputText string) ([]string, error) {
 			continue
 		}
 		if _, ok := new(big.Rat).SetString(txt); !ok {
-			return []string{}, fmt.Errorf("invalid input: non numeric")
+			return []string{}, fmt.Errorf("%w: %s", ErrNonNumericInput, txt)
 		}
 		outputBuff = append(outputBuff, txt)
 

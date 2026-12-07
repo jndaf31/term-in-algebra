@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-func TestAdd(t *testing.T) {
+func TestTable(t *testing.T) {
 
 	tests := []struct {
 		name    string
