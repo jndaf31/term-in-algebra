@@ -10,9 +10,15 @@ import (
 
 var ErrBadInputCount = errors.New("bad input count")
 
+var OpList = []*Operation{
+	&Add,
+	&Trace,
+}
+
 type Operation struct {
 	Name            string
-	Description     string
+	Definition      string
+	Notation        string
 	NumMatrixInputs int
 	NumScalarInputs int
 	Function        func([]matrix.Matrix, []*big.Rat) (Result, error)
@@ -31,7 +37,8 @@ func (o Operation) Run(mi []matrix.Matrix, si []*big.Rat) (Result, error) {
 
 var Add = Operation{
 	Name:            "add",
-	Description:     "Adds two matrices of the same size.",
+	Definition:      "Entrywise. Adds two matrices of the same size. Only defined if both matrices have the same dimensions.",
+	Notation:        "A + B",
 	NumMatrixInputs: 2,
 	NumScalarInputs: 0,
 	Function: func(mi []matrix.Matrix, si []*big.Rat) (Result, error) {
@@ -41,7 +48,8 @@ var Add = Operation{
 
 var Trace = Operation{
 	Name:            "trace",
-	Description:     "Sums the values of the diagonal elements of a square matrix.",
+	Definition:      "Sum of the diagonal elements. Only defined for square matrices.",
+	Notation:        "tr(A)",
 	NumMatrixInputs: 1,
 	NumScalarInputs: 0,
 	Function: func(mi []matrix.Matrix, si []*big.Rat) (Result, error) {

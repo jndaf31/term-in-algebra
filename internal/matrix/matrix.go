@@ -40,7 +40,12 @@ func (m Matrix) String() string {
 
 // PrintMatrix - prints the formatted matrix to the console.
 func (m Matrix) PrintMatrix() {
-	fmt.Print(m.String())
+
+	for row := range strings.SplitSeq(m.String(), "\n") {
+		if len(row) != 0 {
+			fmt.Printf("[ %s ]\n", row)
+		}
+	}
 }
 
 // GetData - return a copy of the data block (equivalent to applying .GetValue()

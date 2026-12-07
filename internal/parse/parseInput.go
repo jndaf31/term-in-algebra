@@ -66,14 +66,14 @@ func SliceSlicer(inputSlice []string) ([][]string, error) {
 		return [][]string{}, fmt.Errorf("invalid input, blank")
 	}
 	for _, val := range inputSlice {
-		switch val {
-		case "":
-			continue
-		case "|", "///":
+		if val == "|" || val == "///" {
+			if len(row) == 0 {
+				continue
+			}
 			// Append the special characters and start the row over
 			stringMatrix = append(stringMatrix, row)
 			row = nil
-		default:
+		} else {
 			row = append(row, val)
 		}
 	}
@@ -86,24 +86,24 @@ func SliceSlicer(inputSlice []string) ([][]string, error) {
 // of rows. Ex.: [ 123 1234 | 456 4567 ].
 func CleanInput(inputText string) ([]string, error) {
 	var outputBuff []string
-	if strings.Contains(inputText, "|") {
-		inputText = strings.Replace(inputText, "|", " | ", -1)
-	}
+	inputText = strings.ReplaceAll(inputText, "|", " | ")
+	inputText = strings.ReplaceAll(inputText, "///", " /// ")
+
 	for txt := range strings.FieldsSeq(inputText) {
-		if strings.Contains(txt, "///") {
-			outputBuff = append(outputBuff,
-				strings.Replace(txt, "///", "", -1), "///")
+		if txt == "///" {
+			outputBuff = append(outputBuff, "///")
 			break
 		}
-		if strings.Contains(txt, "|") {
-			outputBuff = append(outputBuff,
-				strings.Replace(txt, "|", "", -1), "|")
+		if txt == "|" {
+			outputBuff = append(outputBuff, "|")
 			continue
 		}
 		if _, ok := new(big.Rat).SetString(txt); !ok {
 			return []string{}, fmt.Errorf("invalid input: non numeric")
 		}
 		outputBuff = append(outputBuff, txt)
+
 	}
+
 	return outputBuff, nil
 }
