@@ -50,7 +50,10 @@ func StartRepl(in *Inputs) {
 		for _, op := range ops.OpList {
 			if op.Name == input {
 				in.Operation = op
-				fmt.Printf("Operation: %v\nNecessary Matrix inputs: %d\nNecessary Scalar inputs: %d\n\n", in.Operation.Name, in.Operation.NumMatrixInputs, in.Operation.NumScalarInputs)
+				fmt.Printf(
+					"Operation: %v\nNecessary Matrix inputs: %d\nNecessary Scalar inputs: %d\n\n", in.Operation.Name,
+					in.Operation.NumMatrixInputs, in.Operation.NumScalarInputs,
+				)
 				break
 			}
 		}
@@ -175,5 +178,5 @@ func StartRepl(in *Inputs) {
 		return
 	}
 
-	in.Operation.DisplayFunc(in.MatrixInputs, in.ScalarInputs, opResult)
+	fmt.Println(in.Operation.DisplayFunc(in.MatrixInputs, in.ScalarInputs, opResult))
 }

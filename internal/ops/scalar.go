@@ -17,6 +17,6 @@ func (s Scalar) BigRat() *big.Rat {
 }
 
 func (s Scalar) SprintLines() []string {
-	LineList := []string{s.String() + "\n"}
+	LineList := []string{s.String()}
 	return LineList
 }

@@ -3,10 +3,9 @@ package matrix
 import (
 	"errors"
 	"fmt"
-	"math"
 	"math/big"
-	"slices"
 	"strings"
+	"unicode/utf8"
 )
 
 var ErrRowSizeMatch = errors.New("rows have different sizes, need to match")
@@ -29,21 +28,18 @@ func (m Matrix) Cols() int {
 // GetColWidth - Calculates maximum width in matrix
 func (m Matrix) GetColWidth() []int {
 	colWidth := make([]int, m.Cols())
-	for i := range slices.All(colWidth) {
-		colWidth[i] = math.MinInt
-	}
 
 	for _, row := range m.data {
 		for j, val := range row {
-			if len(val.RatString()) > colWidth[j] {
-				colWidth[j] = len(val.RatString())
+			if w := utf8.RuneCountInString(val.RatString()); w > colWidth[j] {
+				colWidth[j] = w
 			}
 		}
 	}
 	return colWidth
 }
 
-// String - Implements fmt.Stringer interface (and result interface in ops), convert matrix to string.
+// String - Implements fmt.Stringer interface, convert matrix to string.
 func (m Matrix) String() string {
 	var sb strings.Builder
 
@@ -59,25 +55,32 @@ func (m Matrix) String() string {
 	return sb.String()
 }
 
+// SprintLines - Format and pad each matrix line for printing.
 func (m Matrix) SprintLines() []string {
-
+	widths := m.GetColWidth()
 	var LineList []string
-	for row := range strings.SplitSeq(m.String(), "\n") {
-		if len(row) == 0 {
-			continue
+	var sb strings.Builder
+	for _, row := range m.data {
+		sb.Reset()
+		sb.WriteString("[ ")
+		for j, val := range row {
+			if j > 0 {
+				sb.WriteString("  ")
+			}
+			s := val.RatString()
+			sb.WriteString(strings.Repeat(" ", widths[j]-utf8.RuneCountInString(s)))
+			sb.WriteString(s)
 		}
-		LineList = append(LineList, fmt.Sprintf("[ %s ]\n", row))
+		sb.WriteString(" ]")
+		LineList = append(LineList, sb.String())
 	}
 	return LineList
 }
 
 // PrintMatrix - prints the formatted matrix to the console.
 func (m Matrix) PrintMatrix() {
-	for row := range strings.SplitSeq(m.String(), "\n") {
-		if len(row) == 0 {
-			continue
-		}
-		fmt.Printf("[ %s ]\n", row)
+	for _, l := range m.SprintLines() {
+		fmt.Println(l)
 	}
 }
 
@@ -114,7 +117,7 @@ func NewMatrix(data [][]*big.Rat) (Matrix, error) {
 		copyBlock[i] = make([]*big.Rat, len(row))
 		for j, val := range row {
 			if val == nil {
-				return Matrix{}, fmt.Errorf("nil value in new matrix")
+				return Matrix{}, fmt.Errorf("nil value in new matrix: r%v c%v", i+1, j+1)
 			}
 			copyBlock[i][j] = new(big.Rat).Set(val)
 		}

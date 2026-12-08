@@ -3,9 +3,9 @@ package ops
 import (
 	"errors"
 	"fmt"
-	"slices"
 
 	"github.com/jndaf31/term-in-algebra/internal/matrix"
+	"github.com/jndaf31/term-in-algebra/internal/render"
 )
 
 var ErrBadInputCount = errors.New("bad input count")
@@ -23,12 +23,15 @@ type Operation struct {
 	NumMatrixInputs int
 	NumScalarInputs int
 	Function        func([]matrix.Matrix, []Scalar) (Result, error)
-	DisplayFunc     func([]matrix.Matrix, []Scalar, Result)
+	DisplayFunc     func([]matrix.Matrix, []Scalar, Result) string
 }
 
 func (o Operation) Run(mi []matrix.Matrix, si []Scalar) (Result, error) {
 	if len(mi) != o.NumMatrixInputs || len(si) != o.NumScalarInputs {
-		return nil, fmt.Errorf("%w: %s needs %d/%d matrix/scalar inputs, got %d/%d", ErrBadInputCount, o.Name, o.NumMatrixInputs, o.NumScalarInputs, len(mi), len(si))
+		return nil, fmt.Errorf(
+			"%w: %s needs %d/%d matrix/scalar inputs, got %d/%d", ErrBadInputCount, o.Name, o.NumMatrixInputs,
+			o.NumScalarInputs, len(mi), len(si),
+		)
 	}
 	return o.Function(mi, si)
 }
@@ -42,17 +45,14 @@ var Add = Operation{
 	Function: func(mi []matrix.Matrix, si []Scalar) (Result, error) {
 		return mi[0].Add(mi[1])
 	},
-	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) {
-		mi[0].PrintMatrix()
-		fmt.Printf("%*v", len(mi[0].SprintLines())/2, "+")
-		fmt.Println("")
-		mi[1].PrintMatrix()
-		fmt.Printf("%*v", len(mi[0].SprintLines())/2, "=")
-		fmt.Println("")
-		for _, l := range slices.All(res.SprintLines()) {
-			fmt.Printf("%*v", len((mi[0].SprintLines())[0])/2, l)
-		}
-
+	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) string {
+		return render.ConcatHorizontal(
+			mi[0].SprintLines(),
+			PlusOperator().SprintLines(),
+			mi[1].SprintLines(),
+			EqualsOperator().SprintLines(),
+			res.SprintLines(),
+		)
 	},
 }
 
@@ -65,14 +65,14 @@ var ScalarMultiply = Operation{
 	Function: func(mi []matrix.Matrix, si []Scalar) (Result, error) {
 		return mi[0].ScalarMultiply(si[0].V), nil
 	},
-	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) {
-		fmt.Printf("%*v", mi[0].GetColWidth(), si[0].SprintLines())
-		fmt.Println()
-		fmt.Printf("%*v", (mi[0].GetColWidth())/2, "+")
-		fmt.Println()
-		mi[0].PrintMatrix()
-		fmt.Printf("%*v", len((mi[0].SprintLines())[0])/2, "=")
-		fmt.Printf("%*v", len((mi[0].SprintLines())[0])/2, res.SprintLines()[0])
+	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) string {
+		return render.ConcatHorizontal(
+			si[0].SprintLines(),
+			ScalarMultiplyOperator().SprintLines(),
+			mi[0].SprintLines(),
+			EqualsOperator().SprintLines(),
+			res.SprintLines(),
+		)
 	},
 }
 
@@ -89,14 +89,13 @@ var Trace = Operation{
 		}
 		return Scalar{v}, nil
 	},
-	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) {
-		fmt.Printf("%-*v", len((mi[0].SprintLines())[0]), "tr(")
-		fmt.Println("")
-		mi[0].PrintMatrix()
-		fmt.Printf("%*v", len((mi[0].SprintLines())[0]), ")")
-		fmt.Println("")
-		fmt.Printf("%*v", len((mi[0].SprintLines())[0])/2, "=")
-		fmt.Println("")
-		fmt.Printf("%*v", len((mi[0].SprintLines())[0])/2, res.SprintLines()[0])
+	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) string {
+		return render.ConcatHorizontal(
+			TraceOperator().SprintLines(),
+			mi[0].SprintLines(),
+			RParenOperator().SprintLines(),
+			EqualsOperator().SprintLines(),
+			res.SprintLines(),
+		)
 	},
 }
