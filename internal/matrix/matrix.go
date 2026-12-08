@@ -3,7 +3,9 @@ package matrix
 import (
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
+	"slices"
 	"strings"
 )
 
@@ -24,8 +26,24 @@ func (m Matrix) Cols() int {
 	return m.cols
 }
 
-// String - Implements fmt.Stringer interface (and result interface in ops),
-// convert matrix to string.
+// GetColWidth - Calculates maximum width in matrix
+func (m Matrix) GetColWidth() []int {
+	colWidth := make([]int, m.Cols())
+	for i := range slices.All(colWidth) {
+		colWidth[i] = math.MinInt
+	}
+
+	for _, row := range m.data {
+		for j, val := range row {
+			if len(val.RatString()) > colWidth[j] {
+				colWidth[j] = len(val.RatString())
+			}
+		}
+	}
+	return colWidth
+}
+
+// String - Implements fmt.Stringer interface (and result interface in ops), convert matrix to string.
 func (m Matrix) String() string {
 	var sb strings.Builder
 
@@ -38,22 +56,32 @@ func (m Matrix) String() string {
 		}
 		sb.WriteString("\n")
 	}
-
 	return sb.String()
+}
+
+func (m Matrix) SprintLines() []string {
+
+	var LineList []string
+	for row := range strings.SplitSeq(m.String(), "\n") {
+		if len(row) == 0 {
+			continue
+		}
+		LineList = append(LineList, fmt.Sprintf("[ %s ]\n", row))
+	}
+	return LineList
 }
 
 // PrintMatrix - prints the formatted matrix to the console.
 func (m Matrix) PrintMatrix() {
-
 	for row := range strings.SplitSeq(m.String(), "\n") {
-		if len(row) != 0 {
-			fmt.Printf("[ %s ]\n", row)
+		if len(row) == 0 {
+			continue
 		}
+		fmt.Printf("[ %s ]\n", row)
 	}
 }
 
-// GetData - return a copy of the data block (equivalent to applying .GetValue()
-// to every element)
+// GetData - return a copy of the data block (equivalent to applying .GetValue() to every element)
 func (m Matrix) GetData() [][]*big.Rat {
 	var dataBlock = make([][]*big.Rat, m.rows)
 	for i, row := range m.data {

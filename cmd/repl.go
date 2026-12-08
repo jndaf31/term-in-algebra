@@ -14,7 +14,7 @@ import (
 
 type Inputs struct {
 	MatrixInputs []matrix.Matrix
-	ScalarInputs []*big.Rat
+	ScalarInputs []ops.Scalar
 	Operation    *ops.Operation
 }
 
@@ -134,7 +134,46 @@ func StartRepl(in *Inputs) {
 		inputBuff = nil
 	}
 
-	// idxS := 0
-	// TODO: for idxS < in.Operation.NumScalarInputs { }
+	if in.Operation.NumScalarInputs > 0 {
+		fmt.Println("----------------------------")
+		fmt.Println("STEP 2.5: Insert Scalar Inputs")
+		fmt.Println("----------------------------")
+		fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
+	}
 
+	idxS := 0
+	for idxS < in.Operation.NumScalarInputs {
+		fmt.Println("Please enter Scalar c")
+		fmt.Print("> ")
+
+		if !scanner.Scan() {
+			if err := scanner.Err(); err != nil {
+				fmt.Println(err)
+			}
+			return
+		}
+
+		ScInput := strings.TrimSpace(scanner.Text())
+
+		sc, ok := new(big.Rat).SetString(ScInput)
+		if !ok {
+			fmt.Println(fmt.Errorf("non-numeric input"))
+			continue
+		}
+		in.ScalarInputs = append(in.ScalarInputs, ops.Scalar{V: sc})
+		idxS++
+	}
+
+	fmt.Println("\n===============================")
+	fmt.Println("STEP 3: Result")
+	fmt.Println("===============================")
+
+	opResult, err := in.Operation.Run(in.MatrixInputs, in.ScalarInputs)
+
+	if err != nil {
+		fmt.Println(fmt.Errorf("%w", err))
+		return
+	}
+
+	in.Operation.DisplayFunc(in.MatrixInputs, in.ScalarInputs, opResult)
 }

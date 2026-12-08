@@ -4,10 +4,19 @@ import (
 	"math/big"
 )
 
-// scalar - wraps the *big.Rat scalar results so that they print the same
+// Scalar - wraps the *big.Rat Scalar results so that they print the same
 // as Matrix (RatString())
-type scalar struct{ v *big.Rat }
+type Scalar struct{ V *big.Rat }
 
-func (s scalar) String() string {
-	return s.v.RatString()
+func (s Scalar) String() string {
+	return s.V.RatString()
+}
+
+func (s Scalar) BigRat() *big.Rat {
+	return s.V
+}
+
+func (s Scalar) SprintLines() []string {
+	LineList := []string{s.String() + "\n"}
+	return LineList
 }

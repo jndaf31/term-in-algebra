@@ -30,6 +30,23 @@ func (m Matrix) Add(b Matrix) (Matrix, error) {
 	return res, nil
 }
 
+// ScalarMultiply - Multiply every entry of the matrix by a scaler, returns the modified matrix.
+func (m Matrix) ScalarMultiply(c *big.Rat) Matrix {
+
+	res := Matrix{make([][]*big.Rat, m.rows), m.rows, m.cols}
+	for i := range res.data {
+		res.data[i] = make([]*big.Rat, m.cols)
+	}
+
+	for i, row := range m.data {
+		for j := range row {
+			res.data[i][j] = new(big.Rat).Mul(m.data[i][j], c)
+		}
+	}
+
+	return res
+}
+
 // Trace - Sum of the diagonal entries, error on non-square matrices.
 func (m Matrix) Trace() (*big.Rat, error) {
 	if m.rows != m.cols {

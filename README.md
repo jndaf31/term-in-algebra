@@ -24,7 +24,7 @@ in build order: later items reuse earlier ones.
 - [ ] matrix input/parsing and terminal display (needed by everything else)
 - [ ] identity
 - [ ] add / subtract
-- [ ] scalar multiply
+- [ ] Scalar multiply
 - [ ] transpose
 - [ ] trace
 - [ ] elementwise ops (Hadamard product, etc.)

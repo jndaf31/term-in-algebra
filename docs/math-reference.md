@@ -64,7 +64,7 @@ want it, because it silently hides dimension bugs).
 
 **Notation:** `cA` or `c · A`
 
-**Definition:** Multiply every entry by the scalar `c`:
+**Definition:** Multiply every entry by the Scalar `c`:
 
 ```text
 (cA)_ij = c · a_ij
@@ -418,7 +418,7 @@ this is why real libraries compute `log|det|` or just factor instead.
 **Elementary row operations** (the only three moves allowed):
 
 1. Swap two rows: `R_i ↔ R_j`
-2. Multiply a row by a nonzero scalar: `R_i ← c·R_i`, `c ≠ 0`
+2. Multiply a row by a nonzero Scalar: `R_i ← c·R_i`, `c ≠ 0`
 3. Add a multiple of one row to another: `R_i ← R_i + c·R_j`
 
 Each corresponds to multiplying on the left by an elementary matrix, and none
@@ -763,7 +763,7 @@ are all defensible, and all expensive.
 | Spectral theorem               | Every real symmetric matrix is orthogonally diagonalizable: `A = QDQᵀ` | The nicest special case; underlies PCA and least squares                      |
 | Jordan canonical form          | The best you can do when a matrix is not diagonalizable                | Genuinely hard; almost certainly never                                        |
 | Positive/negative definiteness | `xᵀAx > 0` (resp. `< 0`) for all `x ≠ 0`                               | Testable via eigenvalues or leading principal minors; central to optimization |
-| Quadratic forms                | `q(x) = xᵀAx`                                                          | The scalar function a symmetric matrix represents; conic classification       |
+| Quadratic forms                | `q(x) = xᵀAx`                                                          | The Scalar function a symmetric matrix represents; conic classification       |
 | Singular values & SVD          | `A = UΣVᵀ`; the `σ_i` are the square roots of `AᵀA`'s eigenvalues      | The most important factorization in applied mathematics; also unlocks `\|\|A\|\|_2`, pseudoinverse, low-rank approximation, PCA |
 | Pseudoinverse                  | `A⁺ = VΣ⁺Uᵀ`, the best generalized inverse                             | Solves least squares and rank-deficient systems in one framework              |
 | Condition number               | `κ(A) = \|\|A\|\| · \|\|A⁻¹\|\|`; in the 2-norm, `σ_max/σ_min`       | How much relative error the solve amplifies; a warning the tool should raise |
@@ -835,7 +835,7 @@ are all defensible, and all expensive.
 
    | Operation                                    | Flops                                      |
    | -------------------------------------------- | ------------------------------------------ |
-   | `A + B`, `A ∘ B`, scalar multiply, transpose | `n²`                                       |
+   | `A + B`, `A ∘ B`, Scalar multiply, transpose | `n²`                                       |
    | `Ax`                                         | `2n²`                                      |
    | `AB` (naive)                                 | `2n³`                                      |
    | LU factorization                             | `≈ (2/3)n³`                                |

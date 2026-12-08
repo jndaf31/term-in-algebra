@@ -16,7 +16,7 @@ func TestRun(t *testing.T) {
 		op      Operation
 		name    string
 		mi      []matrix.Matrix
-		si      []*big.Rat
+		si      []Scalar
 		want    string
 		wantErr error
 	}{
@@ -36,7 +36,7 @@ func TestRun(t *testing.T) {
 			op:      Add,
 			name:    "2 mi 1 si add",
 			mi:      []matrix.Matrix{sq, sq},
-			si:      []*big.Rat{buildScalar(t, "5")},
+			si:      []Scalar{buildScalar(t, "5")},
 			wantErr: ErrBadInputCount,
 		},
 		{
@@ -80,13 +80,13 @@ func TestRun(t *testing.T) {
 
 }
 
-func buildScalar(t *testing.T, val string) *big.Rat {
+func buildScalar(t *testing.T, val string) Scalar {
 	t.Helper()
 	r, ok := new(big.Rat).SetString(val)
 	if !ok {
 		t.Fatalf("non numeric string, can't convert: %s", val)
 	}
-	return r
+	return Scalar{V: r}
 }
 
 func buildTestMatrix(t *testing.T, rows ...[]string) matrix.Matrix {
