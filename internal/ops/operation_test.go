@@ -48,7 +48,11 @@ func TestRun(t *testing.T) {
 		{
 			op:   Trace,
 			name: "1 mi 0 si trace",
-			mi:   []matrix.Matrix{buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"}, []string{"7", "8", "9"})},
+			mi: []matrix.Matrix{
+				buildTestMatrix(
+					t, []string{"1", "2", "3"}, []string{"4", "5", "6"}, []string{"7", "8", "9"},
+				),
+			},
 			want: "15",
 		},
 		{
@@ -57,25 +61,45 @@ func TestRun(t *testing.T) {
 			mi:      []matrix.Matrix{buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"})},
 			wantErr: matrix.ErrNotSquare,
 		},
+		{
+			op:   ScalarMultiply,
+			name: "1 mi 1 si ScalarMultiply",
+			mi: []matrix.Matrix{
+				buildTestMatrix(
+					t, []string{"1", "2", "3"}, []string{"4", "5", "6"}, []string{"7", "8", "9"},
+				),
+			},
+			si:   []Scalar{buildScalar(t, "2")},
+			want: "2 4 6\n8 10 12\n14 16 18\n",
+		},
+		{
+			op:   ScalarMultiply,
+			name: "1 mi 1 si ScalarMultiply nonsquare",
+			mi:   []matrix.Matrix{buildTestMatrix(t, []string{"1", "2", "3"}, []string{"4", "5", "6"})},
+			si:   []Scalar{buildScalar(t, "2")},
+			want: "2 4 6\n8 10 12\n",
+		},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(
+			tc.name, func(t *testing.T) {
 
-			got, err := tc.op.Run(tc.mi, tc.si)
+				got, err := tc.op.Run(tc.mi, tc.si)
 
-			if tc.wantErr != nil {
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("got error %v, want %v", err, tc.wantErr)
+				if tc.wantErr != nil {
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("got error %v, want %v", err, tc.wantErr)
+					}
+					return
 				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if got.String() != tc.want {
-				t.Errorf("got %q, want %q", got.String(), tc.want)
-			}
-		})
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if got.String() != tc.want {
+					t.Errorf("got %q, want %q", got.String(), tc.want)
+				}
+			},
+		)
 	}
 
 }

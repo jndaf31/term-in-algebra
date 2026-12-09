@@ -8,14 +8,12 @@ func TestConcatHorizontal(t *testing.T) {
 
 	tests := []struct {
 		name    string
-		op      string
 		input   [][]string
 		want    string
 		wantErr error
 	}{
 		{
 			name: "2x2 sm",
-			op:   "scalar multiply",
 			input: [][]string{
 				{
 					"1/2",
@@ -39,7 +37,6 @@ func TestConcatHorizontal(t *testing.T) {
 		},
 		{
 			name: "2x2 a",
-			op:   "add",
 			input: [][]string{
 				{
 					"[ 1  1 ]",
@@ -64,7 +61,6 @@ func TestConcatHorizontal(t *testing.T) {
 		},
 		{
 			name: "3x3 sm",
-			op:   "scalar multiply",
 			input: [][]string{
 				{
 					"1/2",
@@ -90,7 +86,6 @@ func TestConcatHorizontal(t *testing.T) {
 		},
 		{
 			name: "3x3 a",
-			op:   "add",
 			input: [][]string{
 				{
 					"[ 1  1  1 ]",
@@ -116,49 +111,32 @@ func TestConcatHorizontal(t *testing.T) {
 			},
 			want: "[ 1  1  1 ]   [  9  10      11 ]   [ 10  11      12 ]\n[ 1  1  1 ] + [ 19  10  566411 ] = [ 20  11  566412 ]\n[ 1  1  1 ]   [ 72  10      11 ]   [ 73  11      12 ]",
 		},
+		{
+			name: "tr(2x2)",
+			input: [][]string{
+				{
+					" tr( ",
+				},
+				{
+					"[ 1 1 ]",
+					"[ 1 1 ]",
+				},
+				{
+					" )= ",
+				},
+				{
+					"2",
+				},
+			},
+			want: " tr( [ 1 1 ] )= 2\n     [ 1 1 ]",
+		},
 	}
 	for _, tc := range tests {
 		t.Run(
 			tc.name, func(t *testing.T) {
-				/*				if tc.op == "scalar multiply" {
-									var sa1 ops.Scalar
-									var ma1, ra matrix.Matrix
-									var oa1, oa2 ops.Operator
-									oa1.S = tc.input[1][0]
-									oa2.S = tc.input[3][0]
-									sa1.V, _ = new(big.Rat).SetString(tc.input[0][0])
-									ma1 = buildTestMatrix(t, tc.input[2]...)
-									ra = buildTestMatrix(t, tc.input[4]...)
-
-									b = [][]string{
-										sa1.SprintLines(), oa1.SprintLines(), ma1.SprintLines(), oa2.SprintLines(), ra.SprintLines(),
-									}
-								} else if tc.op == "add" {
-									var msm1, msm2, rsm matrix.Matrix
-									var osm1, osm2 ops.Operator
-									osm1.S = tc.input[1][0]
-									osm2.S = tc.input[3][0]
-									msm1 = buildTestMatrix(t, tc.input[0]...)
-									msm2 = buildTestMatrix(t, tc.input[2]...)
-									rsm = buildTestMatrix(t, tc.input[4]...)
-
-									b = [][]string{
-										msm1.SprintLines(), osm1.SprintLines(), msm2.SprintLines(), osm2.SprintLines(),
-										rsm.SprintLines(),
-									}
-								}*/
 
 				got := ConcatHorizontal(tc.input...)
 
-				/*			if tc.wantErr != nil {
-								if !errors.Is(err, tc.wantErr) {
-									t.Fatalf("got error %v, want %v", err, tc.wantErr)
-								}
-								return
-							}
-							if err != nil {
-								t.Fatalf("unexpected error: %v", err)
-							}*/
 				if got != tc.want {
 					t.Errorf("got \n%v\n, want \n%v", got, tc.want)
 				}

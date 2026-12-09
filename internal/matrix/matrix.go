@@ -60,9 +60,21 @@ func (m Matrix) SprintLines() []string {
 	widths := m.GetColWidth()
 	var LineList []string
 	var sb strings.Builder
-	for _, row := range m.data {
+	for i, row := range m.data {
 		sb.Reset()
-		sb.WriteString("[ ")
+
+		if m.rows == 1 {
+			sb.WriteString("[ ")
+		} else {
+			if i == 0 {
+				sb.WriteString("┌ ")
+			} else if i == m.rows-1 {
+				sb.WriteString("└ ")
+			} else {
+				sb.WriteString("│ ")
+			}
+		}
+
 		for j, val := range row {
 			if j > 0 {
 				sb.WriteString("  ")
@@ -71,7 +83,17 @@ func (m Matrix) SprintLines() []string {
 			sb.WriteString(strings.Repeat(" ", widths[j]-utf8.RuneCountInString(s)))
 			sb.WriteString(s)
 		}
-		sb.WriteString(" ]")
+		if m.rows == 1 {
+			sb.WriteString(" ]")
+		} else {
+			if i == 0 {
+				sb.WriteString(" ┐")
+			} else if i == m.rows-1 {
+				sb.WriteString(" ┘")
+			} else {
+				sb.WriteString(" │")
+			}
+		}
 		LineList = append(LineList, sb.String())
 	}
 	return LineList

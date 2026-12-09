@@ -67,7 +67,7 @@ func StartRepl(in *Inputs) {
 
 	if in.Operation.NumMatrixInputs > 0 {
 		fmt.Println("----------------------------")
-		fmt.Println("STEP 2: Insert Matrix Inputs")
+		fmt.Println("STEP 2.1: Insert Matrix Inputs")
 		fmt.Println("----------------------------")
 		fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
 		fmt.Println("Row separator:                 |   Matrix END separator:   ///")
@@ -139,7 +139,7 @@ func StartRepl(in *Inputs) {
 
 	if in.Operation.NumScalarInputs > 0 {
 		fmt.Println("----------------------------")
-		fmt.Println("STEP 2.5: Insert Scalar Inputs")
+		fmt.Println("STEP 2.2: Insert Scalar Inputs")
 		fmt.Println("----------------------------")
 		fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
 	}

@@ -93,8 +93,7 @@ var Trace = Operation{
 		return render.ConcatHorizontal(
 			TraceOperator().SprintLines(),
 			mi[0].SprintLines(),
-			RParenOperator().SprintLines(),
-			EqualsOperator().SprintLines(),
+			RParenEqualsOperator().SprintLines(),
 			res.SprintLines(),
 		)
 	},
