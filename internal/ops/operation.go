@@ -26,7 +26,7 @@ type Operation struct {
 	DisplayFunc     func([]matrix.Matrix, []Scalar, Result) string
 }
 
-func (o Operation) Run(mi []matrix.Matrix, si []Scalar) (Result, error) {
+func (o *Operation) Run(mi []matrix.Matrix, si []Scalar) (Result, error) {
 	if len(mi) != o.NumMatrixInputs || len(si) != o.NumScalarInputs {
 		return nil, fmt.Errorf(
 			"%w: %s needs %d/%d matrix/scalar inputs, got %d/%d", ErrBadInputCount, o.Name, o.NumMatrixInputs,
@@ -63,7 +63,7 @@ var ScalarMultiply = Operation{
 	NumMatrixInputs: 1,
 	NumScalarInputs: 1,
 	Function: func(mi []matrix.Matrix, si []Scalar) (Result, error) {
-		return mi[0].ScalarMultiply(si[0].V), nil
+		return mi[0].ScalarMultiply(si[0].GetScalar()), nil
 	},
 	DisplayFunc: func(mi []matrix.Matrix, si []Scalar, res Result) string {
 		return render.ConcatHorizontal(

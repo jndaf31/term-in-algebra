@@ -12,6 +12,14 @@ import (
 var ErrNonNumericInput = errors.New("non numeric input")
 var ErrBlankSlice = errors.New("blank slice")
 
+type InputBuffer struct {
+	Buffer []string
+}
+
+func (b *InputBuffer) Clear() {
+	b.Buffer = nil
+}
+
 // BuildMatrix - Appends input slice to current input buffer and returns
 // immediately, until termination symbol is detected. Then, slices the buffer
 // into a slice of string slices (string matrix). Creates and allocates a matrix
@@ -19,18 +27,19 @@ var ErrBlankSlice = errors.New("blank slice")
 // structs inside. Converts and assigns the string matrix data directly to
 // big.Rat types using the .SetString method. Finally, clears the input buffer
 // and returns the big.Rat input matrix.
-func BuildMatrix(cIn []string, inputBuff *[]string) (matrix.Matrix, error) {
+func (b *InputBuffer) BuildMatrix(cIn []string) (matrix.Matrix, error) {
 	// Append input to buffer
-	*inputBuff = append(*inputBuff, cIn...)
+	b.Buffer = append(b.Buffer, cIn...)
 
 	// Check for matrix termination signal in the input buffer.
 	// Since it is not in this loop, return.
-	if len(*inputBuff) > 0 &&
-		(*inputBuff)[len(*inputBuff)-1] != "///" {
+	if len(b.Buffer) > 0 &&
+		(b.Buffer)[len(b.Buffer)-1] != "///" {
 		return matrix.Matrix{}, nil
 	}
-	toParse := *inputBuff
-	*inputBuff = nil
+	toParse := b.Buffer
+
+	b.Clear()
 
 	// Slice finished string matrix.
 	strMatrix, err := SliceSlicer(toParse)

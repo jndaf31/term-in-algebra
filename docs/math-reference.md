@@ -1,15 +1,11 @@
 # Linear algebra operations — reference for `term-in-algebra`
 
-A refresher for someone who has studied linear algebra before and needs the
-definitions, the notation, and a worked example back in working memory.
-
 ---
 
 ## 0. Notation and conventions
 
-- A matrix is written `A`, its entries `a_ij` — row `i`, column `j`, both
-  starting at 1 (or 0 in code; pick one and stay consistent).
-- Dimensions are written `m × n` (rows × columns). A vector is an `n × 1`
+- A matrix is written `A`, its entries `a_ij` — row `i`, column `j`, both starting at 1.
+- Dimensions are written `m × n` (rows × columns). 
   column matrix unless stated otherwise.
 - `Aᵀ` transpose, `A⁻¹` inverse, `I_n` identity, `0` zero matrix.
 - `R_i` means row `i`; `a_ij` means the entry at row `i`, column `j`.
@@ -17,11 +13,6 @@ definitions, the notation, and a worked example back in working memory.
   determinant.
 - `e_i` is the `i`-th standard basis vector (a 1 in position `i`, zeros
   elsewhere).
-- Complexity is given in flops (floating-point operations) for an `n × n`
-  matrix unless stated otherwise.
-
-Throughout, examples use small integers so you can verify results by hand.
-
 ---
 
 # Part 1 — Phase 1 operations
@@ -87,7 +78,7 @@ want it, because it silently hides dimension bugs).
 
 ## 3. Transpose
 
-**Notation:** `Aᵀ` (some texts use `A'` or `A^T`)
+**Notation:** `Aᵀ`
 
 **Definition:** Reflect across the main diagonal: rows become columns.
 
@@ -109,9 +100,6 @@ Dimensions swap: `m × n` becomes `n × m`.
 worth memorizing because the order reverses: `(AB)ᵀ = BᵀAᵀ`. `A` is
 **symmetric** if `A = Aᵀ` (necessarily square), **skew-symmetric** if
 `A = -Aᵀ` (diagonal must be zero).
-
-**Pitfalls:** the `(AB)ᵀ` order reversal is the most commonly misremembered
-identity in the subject.
 
 ---
 
@@ -139,12 +127,6 @@ compatible dimensions — note `AB` and `BA` are generally different matrices,
 but their traces are equal). The trace equals the sum of the eigenvalues, so
 it is a cheap partial fingerprint of a matrix.
 
-**Pitfalls:** strictly square-only. Some libraries define a "trace" for
-rectangular matrices as the sum of `min(m,n)` diagonal entries; that is a
-convention, not the mathematical trace, and if you support it you should say
-so. For products of three or more, cyclic rotation is allowed
-(`tr(ABC) = tr(BCA)`) but arbitrary reordering is not.
-
 ---
 
 ## 5. Identity matrix
@@ -170,11 +152,6 @@ I_ij = 1 if i = j, 0 otherwise
 compatible `A`. Its columns are the standard basis vectors `e_1, ..., e_n`,
 and `A·e_j` extracts the `j`-th column of `A` — which is the cleanest way to
 see why matrix multiplication works the way it does.
-
-**Pitfalls:** this is the one operation in your list that takes a dimension
-rather than a matrix as input, so give it a distinct input form and don't let
-it silently produce a `0 × 0` matrix on an empty argument. Generating `I_n`
-for large `n` is memory-linear; that is fine.
 
 ---
 
@@ -202,15 +179,12 @@ The column reading is the conceptual heart of the subject — it is what
 **Example:**
 
 ```text
-      [1 2]           [1·2 + 2·1]   [4]
+      [1 2]                       [1·2 + 2·1]   [4]
  A =  [3 4] ,  x = [2, 1]  →  y = [3·2 + 4·1] = [10]
 ```
 
 **Dimension rule:** `(m × n) · (n × 1) = (m × 1)`. The inner dimensions must
 agree; the outer dimensions give the result.
-
-**Pitfalls:** the single most common user error is dimension mismatch, so
-make that error message name both shapes explicitly. Cost: `2mn` flops.
 
 ---
 
@@ -291,10 +265,6 @@ is genuinely useful to users.
 identity element is the all-ones matrix `J` (not `I`). It does not care about
 inner dimensions at all.
 
-**Pitfalls:** do not call it "multiplication" anywhere in your interface. It
-is the operation users most often confuse with `AB`. Cost: `n²` operations,
-i.e. trivially cheap compared to the real product.
-
 ---
 
 # Part 2 — Phase 2 operations
@@ -341,13 +311,6 @@ matters.
 **Properties:** associative (`(AB)C = A(BC)`), distributive over addition,
 `AI = IA = A`, `(AB)ᵀ = BᵀAᵀ`, `(AB)⁻¹ = B⁻¹A⁻¹` (when both invertible).
 Not commutative, and not cancellative: `AB = AC` does **not** imply `B = C`.
-
-**Pitfalls:** cost is `2mnp` flops, i.e. `O(n³)` for square matrices — the
-most expensive operation in your list, and the one where a naive
-implementation will visibly stall around `n ≈ 500`. Naive triple loop with
-reasonable memory access order is entirely acceptable for a teaching tool;
-blocking and Strassen are v2 material. Also beware integer overflow in the
-accumulator if you use exact integer arithmetic.
 
 ---
 

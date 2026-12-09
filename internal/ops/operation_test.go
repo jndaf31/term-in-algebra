@@ -106,11 +106,11 @@ func TestRun(t *testing.T) {
 
 func buildScalar(t *testing.T, val string) Scalar {
 	t.Helper()
-	r, ok := new(big.Rat).SetString(val)
-	if !ok {
+	r, err := NewScalar(val)
+	if err != nil {
 		t.Fatalf("non numeric string, can't convert: %s", val)
 	}
-	return Scalar{V: r}
+	return r
 }
 
 func buildTestMatrix(t *testing.T, rows ...[]string) matrix.Matrix {

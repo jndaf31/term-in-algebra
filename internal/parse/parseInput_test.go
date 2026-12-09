@@ -68,23 +68,25 @@ func TestCleanInput(t *testing.T) {
 		},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(
+			tc.name, func(t *testing.T) {
 
-			got, err := CleanInput(tc.input)
+				got, err := CleanInput(tc.input)
 
-			if tc.wantErr != nil {
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("got error %v, want %v", err, tc.wantErr)
+				if tc.wantErr != nil {
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("got error %v, want %v", err, tc.wantErr)
+					}
+					return
 				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if !slices.Equal(got, tc.want) {
-				t.Errorf("got %v, want %v", got, tc.want)
-			}
-		})
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if !slices.Equal(got, tc.want) {
+					t.Errorf("got %v, want %v", got, tc.want)
+				}
+			},
+		)
 	}
 }
 
@@ -128,32 +130,36 @@ func TestSliceSlicer(t *testing.T) {
 		},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
+		t.Run(
+			tc.name, func(t *testing.T) {
 
-			got, err := SliceSlicer(tc.input)
+				got, err := SliceSlicer(tc.input)
 
-			if tc.wantErr != nil {
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("got error %v, want %v", err, tc.wantErr)
+				if tc.wantErr != nil {
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("got error %v, want %v", err, tc.wantErr)
+					}
+					return
 				}
-				return
-			}
-			if err != nil {
-				t.Fatalf("unexpected error: %v", err)
-			}
-			if !slices.EqualFunc(got, tc.want, func(e1 []string, e2 []string) bool {
-				return slices.Equal(e1, e2)
-			}) {
-				t.Errorf("got %v, want %v", got, tc.want)
-			}
-		})
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if !slices.EqualFunc(
+					got, tc.want, func(e1 []string, e2 []string) bool {
+						return slices.Equal(e1, e2)
+					},
+				) {
+					t.Errorf("got %v, want %v", got, tc.want)
+				}
+			},
+		)
 	}
 
 }
 
 func TestBuildMatrix(t *testing.T) {
 
-	var buffer []string
+	var buffer InputBuffer
 
 	tests := []struct {
 		name     string
@@ -194,38 +200,40 @@ func TestBuildMatrix(t *testing.T) {
 		},
 	}
 	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			buffer = nil
+		t.Run(
+			tc.name, func(t *testing.T) {
+				buffer.Clear()
 
-			for i, l := range tc.input {
-				res, e := CleanInput(l)
-				if e != nil {
-					t.Fatalf("CleanInput error")
-				}
-				got, err := BuildMatrix(res, &buffer)
-				if i < len(tc.input)-1 {
-					continue
-				}
-
-				if !slices.Equal(buffer, tc.wantBuff) {
-					t.Errorf("got buffer %q, want %q", buffer, tc.wantBuff)
-				}
-
-				if tc.wantErr != nil {
-					if !errors.Is(err, tc.wantErr) {
-						t.Fatalf("got error %v, want %v", err, tc.wantErr)
+				for i, l := range tc.input {
+					res, e := CleanInput(l)
+					if e != nil {
+						t.Fatalf("CleanInput error")
 					}
-					return
-				}
-				if err != nil {
-					t.Fatalf("unexpected error: %v", err)
-				}
-				if got.String() != tc.want {
-					t.Errorf("got %q, want %q", got.String(), tc.want)
-				}
+					got, err := buffer.BuildMatrix(res)
+					if i < len(tc.input)-1 {
+						continue
+					}
 
-			}
-		})
+					if !slices.Equal(buffer.Buffer, tc.wantBuff) {
+						t.Errorf("got buffer %q, want %q", buffer, tc.wantBuff)
+					}
+
+					if tc.wantErr != nil {
+						if !errors.Is(err, tc.wantErr) {
+							t.Fatalf("got error %v, want %v", err, tc.wantErr)
+						}
+						return
+					}
+					if err != nil {
+						t.Fatalf("unexpected error: %v", err)
+					}
+					if got.String() != tc.want {
+						t.Errorf("got %q, want %q", got.String(), tc.want)
+					}
+
+				}
+			},
+		)
 	}
 
 }

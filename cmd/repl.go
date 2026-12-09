@@ -3,7 +3,6 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"math/big"
 	"os"
 	"strings"
 
@@ -18,165 +17,175 @@ type Inputs struct {
 	Operation    *ops.Operation
 }
 
-func StartRepl(in *Inputs) {
-	fmt.Println("Welcome to term-in-algebra!")
-	fmt.Println("----------------------------------------------------------")
-
+func StartRepl() {
 	scanner := bufio.NewScanner(os.Stdin)
 
-	// Collect Operation
-	for in.Operation == nil {
+	for {
+		in := Inputs{}
 
-		fmt.Print("Choose an operation ('help' for operations list): ")
-		fmt.Print("> ")
+		fmt.Println("")
+		fmt.Println("")
+		fmt.Println("")
+		fmt.Println("Welcome to term-in-algebra!")
+		fmt.Println("-----------------------------------------------------")
 
-		if !scanner.Scan() {
-			if err := scanner.Err(); err != nil {
-				fmt.Println(err)
+		// Collect Operation
+		for in.Operation == nil {
+
+			fmt.Print("Choose an operation ('help' for operations list): ")
+			fmt.Print("> ")
+
+			if !scanner.Scan() {
+				if err := scanner.Err(); err != nil {
+					fmt.Println(err)
+				}
+				return
 			}
-			return
-		}
 
-		input := strings.TrimSpace(strings.ToLower(scanner.Text()))
+			input := strings.TrimSpace(strings.ToLower(scanner.Text()))
 
-		if input == "help" {
+			if input == "help" {
+				for _, op := range ops.OpList {
+					fmt.Println("-----------------------------------------------------")
+					fmt.Printf("%s: %s\nNotation: %s\n\n", op.Name, op.Definition, op.Notation)
+				}
+				continue
+			}
+
 			for _, op := range ops.OpList {
-				fmt.Println("-----------------------------------------")
-				fmt.Printf("%s: %s\nNotation: %s\n\n", op.Name, op.Definition, op.Notation)
+				if op.Name == input {
+					in.Operation = op
+					fmt.Printf(
+						"Operation: %v\nNecessary Matrix inputs: %d\nNecessary Scalar inputs: %d\n\n",
+						in.Operation.Name,
+						in.Operation.NumMatrixInputs, in.Operation.NumScalarInputs,
+					)
+					break
+				}
 			}
-			continue
-		}
-
-		for _, op := range ops.OpList {
-			if op.Name == input {
-				in.Operation = op
-				fmt.Printf(
-					"Operation: %v\nNecessary Matrix inputs: %d\nNecessary Scalar inputs: %d\n\n", in.Operation.Name,
-					in.Operation.NumMatrixInputs, in.Operation.NumScalarInputs,
-				)
-				break
+			if in.Operation == nil {
+				fmt.Println(fmt.Errorf("invalid operation name '%s'", input))
 			}
 		}
-		if in.Operation == nil {
-			fmt.Println(fmt.Errorf("invalid operation name '%s'", input))
+
+		inputBuff := parse.InputBuffer{}
+		idxM := 0
+
+		if in.Operation.NumMatrixInputs > 0 {
+			fmt.Println("-----------------------------------------------------")
+			fmt.Println("STEP 2.1: Insert Matrix Inputs")
+			fmt.Println("-----------------------------------------------------")
+			fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
+			fmt.Println("Row separator:                 |   Matrix END separator:   ///")
+			fmt.Println("Print current input buffer:    ?    Clear input buffer:    ?clear")
+
 		}
-	}
+		for idxM < in.Operation.NumMatrixInputs {
 
-	var inputBuff []string
-	idxM := 0
+			if len(inputBuff.Buffer) == 0 {
+				fmt.Printf("Please enter Matrix %c\n", 'A'+idxM)
+			}
+			fmt.Print("> ")
 
-	if in.Operation.NumMatrixInputs > 0 {
-		fmt.Println("----------------------------")
-		fmt.Println("STEP 2.1: Insert Matrix Inputs")
-		fmt.Println("----------------------------")
-		fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
-		fmt.Println("Row separator:                 |   Matrix END separator:   ///")
-		fmt.Println("Print current input buffer:    ?    Clear input buffer:    ?clear")
+			if !scanner.Scan() {
+				if err := scanner.Err(); err != nil {
+					fmt.Println(err)
+				}
+				return
+			}
 
-	}
-	for idxM < in.Operation.NumMatrixInputs {
+			// Raw processing, for commands
+			cmd := strings.TrimSpace(string(scanner.Bytes()))
 
-		if len(inputBuff) == 0 {
-			fmt.Printf("Please enter Matrix %c\n", 'A'+idxM)
-		}
-		fmt.Print("> ")
+			if cmd == "?" {
+				fmt.Println("Matrix Inputs: ")
+				for i, m := range in.MatrixInputs {
+					fmt.Printf("Matrix %c:\n", 'A'+i)
+					m.PrintMatrix()
+					fmt.Println("")
+				}
+				fmt.Println("input buffer: ", inputBuff.Buffer)
+				continue
+			} else if cmd == "?clear" {
+				inputBuff.Clear()
+				continue
+			}
 
-		if !scanner.Scan() {
-			if err := scanner.Err(); err != nil {
+			// Text processing, for input
+			cIn, err := parse.CleanInput(scanner.Text())
+			if err != nil {
 				fmt.Println(err)
+				continue
 			}
-			return
-		}
+			if len(cIn) == 0 {
+				continue
+			}
 
-		// Raw processing, for commands
-		cmd := strings.TrimSpace(string(scanner.Bytes()))
+			mat, err := inputBuff.BuildMatrix(cIn)
+			if err != nil {
+				fmt.Println(err)
+				continue
+			}
 
-		if cmd == "?" {
-			fmt.Println("Matrix Inputs: ")
+			if mat.Rows() == 0 {
+				fmt.Print(inputBuff.Buffer)
+				continue
+			}
+			in.MatrixInputs = append(in.MatrixInputs, mat)
+
+			fmt.Println("Current Matrix Inputs: ")
+			fmt.Println("=====================================================")
 			for i, m := range in.MatrixInputs {
 				fmt.Printf("Matrix %c:\n", 'A'+i)
 				m.PrintMatrix()
-				fmt.Println("")
 			}
-			fmt.Println("input buffer: ", inputBuff)
-			continue
-		} else if cmd == "?clear" {
-			inputBuff = nil
-			continue
+			idxM++
+			inputBuff.Clear()
 		}
 
-		// Text processing, for input
-		cIn, err := parse.CleanInput(scanner.Text())
-		if err != nil {
-			fmt.Println(err)
-			continue
-		}
-		if len(cIn) == 0 {
-			continue
+		if in.Operation.NumScalarInputs > 0 {
+			fmt.Println("-----------------------------------------------------")
+			fmt.Println("STEP 2.2: Insert Scalar Inputs")
+			fmt.Println("-----------------------------------------------------")
+			fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
 		}
 
-		mat, err := parse.BuildMatrix(cIn, &inputBuff)
-		if err != nil {
-			fmt.Println(err)
-			continue
-		}
+		idxS := 0
+		for idxS < in.Operation.NumScalarInputs {
+			fmt.Println("Please enter Scalar c")
+			fmt.Print("> ")
 
-		if mat.Rows() == 0 {
-			fmt.Print(inputBuff)
-			continue
-		}
-		in.MatrixInputs = append(in.MatrixInputs, mat)
+			if !scanner.Scan() {
+				if err := scanner.Err(); err != nil {
+					fmt.Println(err)
+				}
+				return
+			}
 
-		fmt.Println("Current Matrix Inputs: ")
-		fmt.Println("=======================")
-		for i, m := range in.MatrixInputs {
-			fmt.Printf("Matrix %c:\n", 'A'+i)
-			m.PrintMatrix()
-		}
-		idxM++
-		inputBuff = nil
-	}
+			ScInput := strings.TrimSpace(scanner.Text())
 
-	if in.Operation.NumScalarInputs > 0 {
-		fmt.Println("----------------------------")
-		fmt.Println("STEP 2.2: Insert Scalar Inputs")
-		fmt.Println("----------------------------")
-		fmt.Println("Accepts any whole, fractional or dot separated decimal as input.")
-	}
-
-	idxS := 0
-	for idxS < in.Operation.NumScalarInputs {
-		fmt.Println("Please enter Scalar c")
-		fmt.Print("> ")
-
-		if !scanner.Scan() {
-			if err := scanner.Err(); err != nil {
+			sc, err := ops.NewScalar(ScInput)
+			if err != nil {
 				fmt.Println(err)
+				continue
 			}
-			return
+
+			in.ScalarInputs = append(in.ScalarInputs, sc)
+			idxS++
 		}
 
-		ScInput := strings.TrimSpace(scanner.Text())
+		fmt.Println("")
+		fmt.Println("=====================================================")
+		fmt.Println("STEP 3: Result")
+		fmt.Println("=====================================================")
 
-		sc, ok := new(big.Rat).SetString(ScInput)
-		if !ok {
-			fmt.Println(fmt.Errorf("non-numeric input"))
+		opResult, err := in.Operation.Run(in.MatrixInputs, in.ScalarInputs)
+
+		if err != nil {
+			fmt.Println(fmt.Errorf("%w", err))
 			continue
 		}
-		in.ScalarInputs = append(in.ScalarInputs, ops.Scalar{V: sc})
-		idxS++
+
+		fmt.Println(in.Operation.DisplayFunc(in.MatrixInputs, in.ScalarInputs, opResult))
 	}
-
-	fmt.Println("\n===============================")
-	fmt.Println("STEP 3: Result")
-	fmt.Println("===============================")
-
-	opResult, err := in.Operation.Run(in.MatrixInputs, in.ScalarInputs)
-
-	if err != nil {
-		fmt.Println(fmt.Errorf("%w", err))
-		return
-	}
-
-	fmt.Println(in.Operation.DisplayFunc(in.MatrixInputs, in.ScalarInputs, opResult))
 }
